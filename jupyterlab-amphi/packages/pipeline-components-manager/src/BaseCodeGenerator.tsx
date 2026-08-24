@@ -161,10 +161,14 @@ export abstract class BaseCodeGenerator {
       let code = '';
       let inputName = '';
       let outputName = '';
+	  //Generate a comment with origin node infos : type,nameId,customTitle
+	  const generatedCode = component.generateComponentCode({ config });
+      const needsNewLine = !generatedCode.startsWith('\n');
       if (config.customTitle) {
-        const generatedCode = component.generateComponentCode({ config });
-        const needsNewLine = !generatedCode.startsWith('\n');
-        code += `\n# ${config.customTitle}${needsNewLine ? '\n' : ''}`;
+
+        code += `\n# id : ${node.id} | Type : ${node.type} | Name Id : ${config.nameId} | Custom Title : ${config.customTitle}${needsNewLine ? '\n' : ''}`;
+		} else {
+		code += `\n# id : ${node.id} | Type : ${node.type} | Name Id : ${config.nameId}${needsNewLine ? '\n' : ''}`;	
       }
 
       try {
@@ -175,6 +179,21 @@ export abstract class BaseCodeGenerator {
           case 'documents_processor': {
             const previousNodeId = PipelineService.findPreviousNodeId(flow, nodeId);
             inputName = getInputName(previousNodeId, componentType);
+
+            // Handle switch component output
+            const previousNode = nodesMap.get(previousNodeId);
+            if (previousNode) {
+              const previousComponent = componentService.getComponent(previousNode.type); 
+              if (previousComponent && previousComponent._type === 'pandas_df_switch') {
+                const edge = flow.edges.find(e => e.source === previousNodeId && e.target === nodeId);
+                if (edge?.sourceHandle === 'true') {
+                  inputName += '_True';
+                } else if (edge?.sourceHandle === 'false') {
+                  inputName += '_False';
+                }
+              }
+            } 
+
             outputName = getOutputName(node, componentId, variablesAutoNaming)
             nodeOutputs.set(nodeId, outputName);
             code += component.generateComponentCode({ config, inputName, outputName });
@@ -248,7 +267,31 @@ export abstract class BaseCodeGenerator {
           case 'documents_output': {
             const previousNodeId = PipelineService.findPreviousNodeId(flow, nodeId);
             inputName = getInputName(previousNodeId, componentType);
+
+            // Handle switch component output
+            const previousNode = nodesMap.get(previousNodeId);
+            if (previousNode) {
+              const previousComponent = componentService.getComponent(previousNode.type); 
+              if (previousComponent &&  previousComponent._type === 'pandas_df_switch') {
+                const edge = flow.edges.find(e => e.source === previousNodeId && e.target === nodeId);
+                if (edge?.sourceHandle === 'true') {
+                  inputName += '_True';
+                } else if (edge?.sourceHandle === 'false') {
+                  inputName += '_False';
+                }
+              }
+            }
+
             code += component.generateComponentCode({ config, inputName });
+            break;
+          }
+          case 'pandas_df_switch': {
+            const previousNodeId = PipelineService.findPreviousNodeId(flow, nodeId);
+            inputName = getInputName(previousNodeId, componentType);
+            outputName = getOutputName(node, componentId, variablesAutoNaming);
+            nodeOutputs.set(nodeId, outputName);
+
+            code += component.generateComponentCode({ config, inputName, outputName }); 
             break;
           }
           default:
@@ -280,7 +323,7 @@ export abstract class BaseCodeGenerator {
 
   static formatVariables(code: string): string {
     const lines = code.split('\n');
-
+    //existing raw strings and f strings are not modified
     const transformed = lines.map(line => {
       if (/r(['"]).*\1/.test(line) || /f(['"])/.test(line) || /f("""|''')/.test(line)) {
         return line;
@@ -288,6 +331,7 @@ export abstract class BaseCodeGenerator {
       return line
         .replace(/(['"])\{(os\.[^}]+)\}\1/g, '$2')
         .replace(/(['"])\{(\w+)\}\1/g, '$2')
+        //conversion in f string if string contains braces
         .replace(/(['"])(.*\{.*\}.*)\1/g, 'f$1$2$1')
         .replace(/(f?"""\s*)(.*\{.*\}.*)(\s*""")/g, 'f"""$2"""');
     });

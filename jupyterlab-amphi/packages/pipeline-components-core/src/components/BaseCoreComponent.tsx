@@ -147,6 +147,7 @@ export class BaseCoreComponent extends PipelineComponent<ComponentItem>() {
     const [modalOpen, setModalOpen] = useState(false);
 
     let enableExecution = settings.get('enableExecution').composite as boolean;
+    const variant = settings.get('enableComponentHeaderFields').composite as boolean ? 'header-inline' : 'hybrid';
 
     return (
       <>
@@ -182,12 +183,13 @@ export class BaseCoreComponent extends PipelineComponent<ComponentItem>() {
           setViewport,
           handleChange,
           isSelected,
+          variant,
           handleVersion: edgesKey // ← NEW, makes MemoizedComponentUI re-render
         })}
         {(showContent || isSelected) && (
           <NodeToolbar isVisible position={Position.Bottom}>
             <button onClick={() => setModalOpen(true)}><settingsIcon.react /></button>
-            {(this._type.includes('input') || this._type.includes('processor') || this._type.includes('output')) && (
+            {(this._type.includes('input') || this._type.includes('processor') || this._type.includes('output') || this._type.includes('switch')) && (
               <button onClick={() => executeUntilComponent()} disabled={!enableExecution}
                 style={{ opacity: enableExecution ? 1 : 0.5, cursor: enableExecution ? 'pointer' : 'not-allowed' }}>
                 <playCircleIcon.react /></button>

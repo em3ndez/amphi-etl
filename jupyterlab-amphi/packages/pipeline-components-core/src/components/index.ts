@@ -1,3 +1,4 @@
+//⚠ Order does not matter but try to keep it ordered
 // Inputs
 export { CsvFileInput } from './inputs/files/CsvFileInput';
 export { ExcelFileInput } from './inputs/files/ExcelFileInput';
@@ -39,9 +40,16 @@ export { SplitColumn } from './transforms/SplitColumn';
 export { Deduplicate } from './transforms/Deduplicate';
 export { ExpandList } from './transforms/JSON/ExpandList';
 export { FlattenJSON } from './transforms/JSON/FlattenJSON';
+export { ExplodeJSON } from './transforms/JSON/ExplodeJSON';
+export { ValidateJSON } from './transforms/JSON/ValidateJSON';
+export { CreateJSONfromTable } from './transforms/JSON/CreateJSONfromTable';
 export { JSONTools } from './transforms/JSON/JSONTools';
-
-
+export { TableToMarkdown } from './transforms/Markdown/TableToMarkdown';
+export { AddMarkdownStyle } from './transforms/Markdown/AddMarkdownStyle';
+export { ValidateMarkdown } from './transforms/Markdown/ValidateMarkdown';
+export { MarkdownTools } from './transforms/Markdown/MarkdownTools';
+export { TOONTools } from './transforms/TOON/TOONTools';
+export { JSONToTOON } from './transforms/TOON/JSONToTOON';
 export { Sample } from './transforms/Sample';
 export { Sort } from './transforms/Sort';
 export { RenameColumns } from './transforms/RenameColumns/RenameColumns';
@@ -64,6 +72,11 @@ export { UniqueKeyDetector } from './transforms/UniqueKeyDetector';
 export { FileAction } from './transforms/files/FileAction';
 export { HierarchyPath } from './transforms/HierarchyPath';
 export { CompareDataframes } from './transforms/CompareDataframes';
+export { CorrelationMatrix } from './transforms/CorrelationMatrix';
+export { Switch } from './transforms/Switch';
+export { AutoColumnPosition } from './transforms/AutoColumnPosition';
+export { ChartGenerator } from './transforms/ChartGenerator';
+export { ConcatenateColumns } from './transforms/ConcatenateColumns';
 
 // Outputs
 export { ExcelFileOutput } from './outputs/files/ExcelFileOutput';
@@ -95,3 +108,6 @@ export { FormExample } from './developer/FormExample';
 export { DataframeList } from './developer/DataframeList';
 export { DataframeDelete } from './developer/DataframeDelete';
 export { PackagesList } from './developer/PackagesList';
+export { PackagesAction } from './developer/PackagesAction';
+export { ComponentsList } from './developer/ComponentsList';
+export { InternalRepositoryConnector } from './developer/InternalRepositoryConnector';

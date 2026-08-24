@@ -27,13 +27,36 @@ setup(
     description='Open-source and Python-based ETL',
     author='Thibaut Gourdel',
     author_email='tgourdel@amphi.ai',
+    url='https://amphi.ai/',
     license='ELv2',
-    install_requires=[
+    install_requires=[ #must be identic to requirements
         'jupyterlab==4.5.3',
         'jupyterlab-amphi==0.9.5',
         'amphi-scheduler==0.9.5',
-        'pandas>=2.0'
+        'pandas==2.2.3',
+        'polars==1.32.2',
+        'duckdb==1.3.2',
+        'pyarrow==21.0.0',
+        'matplotlib==3.10.8'
     ],
+    extras_require={
+        'all': [
+            'lxml',
+            's3fs',
+            'snowflake-sqlalchemy',
+            'psycopg2-binary',
+            'sqlalchemy-bigquery',
+            'pymysql',
+            'pyodbc',
+            'cx_Oracle',
+            'oracledb',
+            'openpyxl',
+            'xlsxwriter',
+            'tabulate',
+            'python-toon',
+            'markdown_it '          
+        ]
+    },
     keywords=[],  # Added an empty list for keywords to resolve the dynamic 'keywords' issue.
     packages=find_packages(include=['amphi', 'amphi.theme-light', 'amphi.ui-component', 'config', 'packages']),  # Custom package discovery.
     include_package_data=True,  # Include non-Python files specified in MANIFEST.in

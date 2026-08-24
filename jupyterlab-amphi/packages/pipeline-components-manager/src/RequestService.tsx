@@ -38,7 +38,12 @@ export class RequestService {
         if (lastExecuted >= lastUpdated) {
           console.log("Skip generation")
           const dataframeVar = nameId || refNodeId;
-          const codeToFetchContent = `print(_amphi_metadatapanel_getcontentof(${dataframeVar}))`;
+          let codeToFetchContent = "";
+          if (refNode.type === "conditionalSwitch") {
+            codeToFetchContent = `print(_amphi_metadatapanel_getcontentof(${dataframeVar}_True if not ${dataframeVar}_True.empty else ${dataframeVar}_False))`;
+          } else {
+            codeToFetchContent = `print(_amphi_metadatapanel_getcontentof(${dataframeVar}))`;
+          }
 
           const future = context.sessionContext.session.kernel!.requestExecute({ code: codeToFetchContent });
           future.onIOPub = msg => {
@@ -330,7 +335,7 @@ export class RequestService {
 
     // Escape and replace schema in the query
     let escapedQuery = query.replace(/"/g, '\\"');
-    escapedQuery = escapedQuery.replace(/{{schema}}/g, schemaName);
+    escapedQuery = escapedQuery.replace(/{{tsCFinputSchema}}/g, schemaName);
 
     // Get environment and connection code
     const envVariableCode = CodeGenerator.getEnvironmentVariableCode(context.model.toString(), componentService);
@@ -443,8 +448,8 @@ print(formatted_output)
     // Escape and replace schema and table in the query
     let escapedQuery = query.replace(/"/g, '\\"');
     escapedQuery = escapedQuery
-      .replace(/{{schema}}/g, schemaName)
-      .replace(/{{table}}/g, tableName);
+      .replace(/{{tsCFinputSchema}}/g, schemaName)
+      .replace(/{{tsCFtableTableName.value}}/g, tableName);
 
     // Get environment and connection code
     const envVariableCode = CodeGenerator.getEnvironmentVariableCode(
@@ -764,7 +769,7 @@ print(formatted_output)
     // Prepare query as a regex filter; default to match all
     const rawQuery = query ?? ".*";
     let escapedQuery = rawQuery.replace(/"/g, '\\"');
-    escapedQuery = escapedQuery.replace(/{{schema}}/g, schemaName);
+    escapedQuery = escapedQuery.replace(/{{tsCFinputSchema}}/g, schemaName);
 
     // Get environment and connection code
     const envVariableCode = CodeGenerator.getEnvironmentVariableCode(

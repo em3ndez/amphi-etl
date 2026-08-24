@@ -1,5 +1,5 @@
 import { LabIcon } from '@jupyterlab/ui-components';
-
+//⚠ Order does not matter, we just put component one after one in creation order
 import fileTextIconSvgStr from '../style/icons/file-txt.svg';
 import filePlusIconSvgStr from '../style/icons/file-plus-24.svg';
 import consoleIconSvgStr from '../style/icons/console-message.svg';
@@ -79,6 +79,19 @@ import PackagesListIconSvgStr from '../style/icons/package.svg';
 import CompareDataframesIconSvgStr from '../style/icons/congruent-to.svg';
 import generateCalendarIconSvgStr from '../style/icons/generateCalendarIcon.svg';
 import dynamicGenerateCalendarIconSvgStr from '../style/icons/dynamicGenerateCalendarIcon.svg';
+import correlationMatrixIconSvgStr from '../style/icons/correlation_matrix-24.svg';
+import autoColumnPositionIconSvgStr from '../style/icons/columnPosition.svg';
+import chartGeneratorIconSvgStr from '../style/icons/chart_generator-24.svg';
+import componentListIconSvgStr from '../style/icons/componentList.svg';
+import markdownToolsIconSvgStr from '../style/icons/markdown.svg';
+import markdownTTMIconSvgStr from '../style/icons/markdown.svg';
+import internalRepositoryIconSvgStr from '../style/icons/repository_icon.svg';
+import jsonToTOONIconSvgStr from '../style/icons/toon-logo.svg';
+import toonToolsIconSvgStr from '../style/icons/toon-logo.svg';
+import concatenateColumnsIconSvgStr from '../style/icons/concatenate-columns.svg';
+import packagesActionIconSvgStr from '../style/icons/packages.svg';
+
+
 export const mongodbIcon = new LabIcon({
   name: 'amphi:mongodb-icon',
   svgstr: mongodbIconSvgStr
@@ -476,4 +489,58 @@ export const generateCalendarIcon = new LabIcon({
 export const dynamicGenerateCalendarIcon = new LabIcon({
   name: 'amphi:dynamic-generate-calendar-icon',
   svgstr: dynamicGenerateCalendarIconSvgStr
+});
+
+export const correlationMatrixIcon = new LabIcon({
+  name: 'amphi:correlation-matrix-icon',
+  svgstr: correlationMatrixIconSvgStr
+});
+
+export const autoColumnPositionIcon = new LabIcon({
+  name: 'amphi:auto-column-position-icon',
+  svgstr: autoColumnPositionIconSvgStr
+});
+
+export const chartGeneratorIcon = new LabIcon({
+  name: 'amphi:chart-generator-icon',
+  svgstr: chartGeneratorIconSvgStr
+});
+
+export const componentListIcon = new LabIcon({
+  name: 'amphi:component-list-icon',
+  svgstr: componentListIconSvgStr
+});
+
+export const markdownToolsIcon = new LabIcon({
+  name: 'amphi:markdown-tools-icon',
+  svgstr: markdownToolsIconSvgStr
+});
+
+export const markdownTTMIcon = new LabIcon({
+  name: 'amphi:markdown-ttm-icon',
+  svgstr: markdownTTMIconSvgStr
+});
+
+export const internalRepositoryIcon = new LabIcon({
+  name: 'amphi:internal-repository-icon',
+  svgstr: internalRepositoryIconSvgStr
+});
+
+export const toonToolsIcon = new LabIcon({
+  name: 'amphi:toon-tools-icon',
+  svgstr: toonToolsIconSvgStr
+});
+export const jsonToTOONIcon = new LabIcon({
+  name: 'amphi:json-to-toon-icon',
+  svgstr: jsonToTOONIconSvgStr
+});
+
+export const concatenateColumnsIcon = new LabIcon({
+  name: 'amphi:concatenate-columns',
+  svgstr: concatenateColumnsIconSvgStr
+});
+
+export const packagesActionIcon = new LabIcon({
+  name: 'amphi:packages-action',
+  svgstr: packagesActionIconSvgStr
 });

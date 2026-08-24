@@ -1,16 +1,18 @@
-
 import { snowflakeIcon } from '../../../icons';
 import { BaseCoreComponent } from '../../BaseCoreComponent';// Adjust the import path
 
 export class SnowflakeInput extends BaseCoreComponent {
   constructor() {
-    const defaultConfig = { schema: "PUBLIC", tableName: "", queryMethod: "table" };
+    const defaultConfig = {
+		tsCFinputSchema: "PUBLIC",
+		tsCFtableTableName: "",
+		tsCFradioQueryMethod: "table" };
     const form = {
       fields: [
         {
           type: "input",
           label: "Account",
-          id: "account",
+          id: "tsCFinputAccount",
           placeholder: "Enter Account",
           connection: "Snowflake",
           advanced: true
@@ -18,7 +20,7 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "input",
           label: "Database Name",
-          id: "database",
+          id: "tsCFinputDatabase",
           connection: "Snowflake",
           placeholder: "Enter database name",
           advanced: true
@@ -26,7 +28,7 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "input",
           label: "Username",
-          id: "username",
+          id: "tsCFinputUserName",
           placeholder: "Enter username",
           connection: "Snowflake",
           advanced: true
@@ -34,7 +36,7 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "input",
           label: "Password",
-          id: "password",
+          id: "tsCFinputPassword",
           placeholder: "Enter password",
           connection: "Snowflake",
           inputType: "password",
@@ -43,7 +45,7 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "input",
           label: "Warehouse",
-          id: "warehouse",
+          id: "tsCFinputWarehouse",
           placeholder: "Enter warehouse name",
           connection: "Snowflake",
           advanced: true
@@ -51,7 +53,7 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "input",
           label: "Schema",
-          id: "schema",
+          id: "tsCFinputSchema",
           connection: "Snowflake",
           placeholder: "Enter schema name",
           advanced: true
@@ -59,7 +61,7 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "radio",
           label: "Query Method",
-          id: "queryMethod",
+          id: "tsCFradioQueryMethod",
           tooltip: "Select whether you want to specify the table name to retrieve data or use a custom SQL query for greater flexibility.",
           options: [
             { value: "table", label: "Table Name" },
@@ -70,10 +72,10 @@ export class SnowflakeInput extends BaseCoreComponent {
         {
           type: "table",
           label: "Table Name",
-          query: `SELECT table_name FROM information_schema.tables WHERE table_schema = '{{schema}}'`,
-          id: "tableName",
+          query: `SELECT table_name FROM information_schema.tables WHERE table_schema = '{{tsCFinputSchema}}'`,
+          id: "tsCFtableTableName",
           placeholder: "Enter table name",
-          condition: { queryMethod: "table" }
+          condition: { tsCFradioQueryMethod: "table" }
         },
         {
           type: "codeTextarea",
@@ -81,21 +83,22 @@ export class SnowflakeInput extends BaseCoreComponent {
           height: '50px',
           mode: "sql",
           placeholder: 'SELECT * FROM table_name',
-          id: "sqlQuery",
+          id: "tsCFcodeTextareaSqlQuery",
           tooltip: 'Optional. By default the SQL query is: SELECT * FROM table_name_provided. If specified, the SQL Query is used.',
-          condition: { queryMethod: "query" },
+          condition: { tsCFradioQueryMethod: "query" },
           advanced: true
         },
+		//not used??
         {
           type: "input",
           label: "Role (Optional)",
-          id: "role",
+          id: "tsCFinputRole",
           placeholder: "Role name",
           advanced: true
         }
       ],
     };
-    const description = "Use Snowflake Input to retrieve data from Snowflake by specifying either a table name or a custom SQL query."
+    const description = "Use Snowflake Input to retrieve data from Snowflake by specifying either a table name or a custom SQL query.";
 
     super("Snowflake Input", "snowflakeInput", description, "pandas_df_input", [], "inputs.Databases", snowflakeIcon, defaultConfig, form);
   }
@@ -107,39 +110,43 @@ export class SnowflakeInput extends BaseCoreComponent {
   }
 
   public provideImports({ config }): string[] {
-    return ["import pandas as pd", "import sqlalchemy", "import urllib.parse", "from snowflake.sqlalchemy import URL"];
+    return [
+	"import pandas as pd",
+	"import sqlalchemy",
+	"import urllib.parse",
+	"from snowflake.sqlalchemy import URL"];
   }
 
   public generateDatabaseConnectionCode({ config, connectionName }): string {
     const connectionCode = `
 # Connect to the Snowflake database
 ${connectionName} = sqlalchemy.create_engine(URL(
-    account = '${config.account}',
-    user = '${config.username}',
-    password = urllib.parse.quote("${config.password}"),
-    database = '${config.database}',
-    schema = '${config.schema}',
-    warehouse = '${config.warehouse}'
+    account = '${config.tsCFinputAccount}',
+    user = '${config.tsCFinputUserName}',
+    password = urllib.parse.quote("${config.tsCFinputPassword}"),
+    database = '${config.tsCFinputDatabase}',
+    schema = '${config.tsCFinputSchema}',
+    warehouse = '${config.tsCFinputWarehouse}'
 ))
 `;
     return connectionCode;
   }
 
   public generateComponentCode({ config, outputName }): string {
-    const uniqueEngineName = `${outputName}_Engine`;
+     const uniqueEngineName = `${outputName}_Engine`;
 
     // Build table reference with optional schema
-    const tableReference = config.tableName?.value
-      ? (config.schema && config.schema.toLowerCase() !== 'public')
-        ? `"${config.schema}"."${config.tableName.value}"`
-        : `"${config.tableName.value}"`
+    const tableReference = config.tsCFtableTableName?.value
+      ? (config.tsCFinputSchema && config.tsCFinputSchema.toLowerCase() !== 'public')
+        ? `"${config.tsCFinputSchema}"."${config.tsCFtableTableName.value}"`
+        : `"${config.tsCFtableTableName.value}"`
       : null;
 
     let sqlQuery: string;
 
-    if (config.queryMethod === 'query' && config.sqlQuery) {
+    if (config.tsCFradioQueryMethod === 'query' && config.tsCFcodeTextareaSqlQuery) {
       try {
-        const parsedQuery = JSON.parse(config.sqlQuery);
+        const parsedQuery = JSON.parse(config.tsCFcodeTextareaSqlQuery);
         sqlQuery = parsedQuery.code?.trim();
 
         // Only fall back to table reference if it exists
